@@ -141,7 +141,6 @@
                                     <input type="text" class="form-control form-control-sm bg-light" name="notes[2]" placeholder="Perkembangan project hari ini...">
                                 </td>
                             </tr>
-
                         </tbody>
                     </table>
                 </div>

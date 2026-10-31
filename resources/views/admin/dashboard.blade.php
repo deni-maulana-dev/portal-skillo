@@ -138,12 +138,13 @@
                                 <button type="submit" class="btn btn-primary fw-semibold">Simpan Perubahan</button>
                             </div>
                         </form>
-
                     </div>
                 </div>
             </div>
             <button class="btn btn-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#modalTambahKelas">
                 + Tambah Kelas</button>
+            <button class="btn btn-outline-success me-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalTarikAbsenAdmin">
+                Laporan Absensi</button>
         </div>
     </div>
 
@@ -228,7 +229,58 @@
                     <button type="submit" class="btn btn-primary fw-semibold">Simpan Data</button>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
 
+<!-- MODAL TARIK LAPORAN ADMIN (Letakkan di bawah) -->
+<div class="modal fade" id="modalTarikAbsenAdmin" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white border-0">
+                <h6 class="modal-title fw-bold">Tarik Laporan Absensi Sistem</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/admin/export-absensi" method="GET">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Jenis Laporan</label>
+                        <select class="form-select" name="target_laporan" required>
+                            <option value="" selected disabled>-- Pilih Target Data --</option>
+                            <option value="guru">Rekap Kehadiran / Aktivitas Guru</option>
+                            <option value="murid">Rekap Absensi Murid (Seluruh Kelas)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Pilih Periode</label>
+                        <select class="form-select" name="jenis_periode">
+                            <option value="mingguan">Mingguan</option>
+                            <option value="bulanan">Bulanan</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Dari Tanggal</label>
+                            <input type="date" class="form-control" name="tgl_mulai" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Sampai Tanggal</label>
+                            <input type="date" class="form-control" name="tgl_akhir" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0 d-flex gap-2">
+                    <button type="button" class="btn btn-secondary fw-semibold" data-bs-dismiss="modal">Batal</button>
+                    <!-- Tombol Submit Excel -->
+                    <button type="submit" name="format" value="excel" class="btn btn-success fw-semibold">
+                        Download Excel
+                    </button>
+                    <!-- Tombol Submit PDF -->
+                    <button type="submit" name="format" value="pdf" class="btn btn-danger fw-semibold">
+                        Download PDF
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
