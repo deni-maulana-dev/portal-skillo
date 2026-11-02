@@ -1,25 +1,58 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\GuruController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
 
-// Rute Form Login
+// Root: redirect sesuai status login
 Route::get('/', function () {
-    return view('auth.login');
-})->name('login');
+    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
+});
 
-// Rute Pemrosesan Login & Logout
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/logout', [AuthController::class, 'logout']);
+// Autentikasi
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Rute Halaman Dashboard (Dilindungi Middleware)
-Route::middleware('auth')->group(function () {
+// Dashboard: redirect berdasarkan role
+Route::middleware(['auth'])->group(function () {
 
-    Route::get('/admin', function () {
-        return view('admin.dashboard'); 
-        });
+    Route::get('/dashboard', function () {
+        return auth()->user()->role === 'admin'
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('guru.dashboard');
+    })->name('dashboard');
 
-    Route::get('/guru', function () {
-        return view('guru.dashboard');
-        });
+    // --- Profil (shared) ---
+    Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // --- Export (shared, filter by role di controller) ---
+    Route::get('/export', [ExportController::class, 'export'])->name('export');
+
+    // === ADMIN ROUTES ===
+    Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+
+        // Kelas
+        Route::post('/kelas', [AdminController::class, 'storeKelas'])->name('kelas.store');
+        Route::put('/kelas/{kelas}', [AdminController::class, 'updateKelas'])->name('kelas.update');
+        Route::delete('/kelas/{kelas}', [AdminController::class, 'destroyKelas'])->name('kelas.destroy');
+
+        // Siswa massal
+        Route::post('/siswa/massal', [AdminController::class, 'storeSiswaMassal'])->name('siswa.massal');
+
+        // Guru
+        Route::post('/guru', [AdminController::class, 'storeGuru'])->name('guru.store');
+        Route::delete('/guru/{user}', [AdminController::class, 'destroyGuru'])->name('guru.destroy');
+    });
+
+    // === GURU ROUTES ===
+    Route::middleware(['role:guru'])->prefix('guru')->name('guru.')->group(function () {
+        Route::get('/dashboard', [GuruController::class, 'dashboard'])->name('dashboard');
+        Route::post('/absensi', [GuruController::class, 'simpanAbsensi'])->name('absensi.simpan');
+    });
 });

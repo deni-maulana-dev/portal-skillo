@@ -7,32 +7,29 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    public function showLogin()
+    {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+        return view('auth.login');
+    }
+
     public function login(Request $request)
     {
-        // 1. Validasi input dari form
         $credentials = $request->validate([
-            'username' => ['required'],
+            'email'    => ['required', 'email'],
             'password' => ['required'],
         ]);
 
-        // 2. Cek kecocokan data dengan database
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
-
-            // 3. Arahkan rute berdasarkan peran (role)
-            if (Auth::user()->role === 'admin') {
-                return redirect()->intended('/admin');
-            } elseif (Auth::user()->role === 'guru') {
-                return redirect()->intended('/guru');
-            }
-
-            // Jika peran tidak dikenali, batalkan login
-            Auth::logout();
-            return back()->with('error', 'Akses ditolak. Peran akun tidak valid.');
+            return redirect()->intended(route('dashboard'));
         }
 
-        // 4. Jika password/username salah, kembalikan dengan pesan error
-        return back()->with('error', 'Username atau password salah.');
+        return back()->withErrors([
+            'email' => 'Email atau password yang Anda masukkan salah.',
+        ])->onlyInput('email');
     }
 
     public function logout(Request $request)
@@ -40,7 +37,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        
-        return redirect('/');
+
+        return redirect()->route('login')->with('success', 'Anda telah berhasil logout.');
     }
 }
