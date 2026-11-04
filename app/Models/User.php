@@ -35,4 +35,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Kelas::class, 'guru_id');
     }
+
+    public function sesiKelas()
+    {
+        return $this->hasMany(SesiKelas::class, 'guru_id');
+    }
 }

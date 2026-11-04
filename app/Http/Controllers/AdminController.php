@@ -58,7 +58,7 @@ class AdminController extends Controller
     {
         $request->validate([
             'kelas_id'  => 'required|exists:kelas,id',
-            'nim_list'  => 'required|string',
+            'nim_list'  => 'required|string|max:5000',
         ]);
 
         $kelas   = Kelas::findOrFail($request->kelas_id);
@@ -70,6 +70,12 @@ class AdminController extends Controller
 
         foreach ($nimList as $nim) {
             $nim = strtoupper($nim);
+
+            // Batasi panjang string NIM yang wajar
+            if (strlen($nim) > 50) {
+                $gagal++;
+                continue;
+            }
 
             // Cari atau buat siswa berdasarkan NIM
             $siswa = Siswa::firstOrCreate(['nim' => $nim], ['nama' => 'Siswa ' . $nim]);

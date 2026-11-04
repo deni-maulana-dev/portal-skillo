@@ -8,7 +8,7 @@ class Kelas extends Model
 {
     protected $table = 'kelas';
 
-    protected $fillable = ['nama_kelas', 'guru_id', 'deskripsi'];
+    protected $fillable = ['nama_kelas', 'guru_id', 'deskripsi', 'status'];
 
     public function guru()
     {
@@ -21,8 +21,13 @@ class Kelas extends Model
                     ->withTimestamps();
     }
 
-    public function absensi()
+    public function sesiKelas()
     {
-        return $this->hasMany(Absensi::class, 'kelas_id');
+        return $this->hasMany(SesiKelas::class, 'kelas_id');
+    }
+
+    public function absensiSiswa()
+    {
+        return $this->hasManyThrough(AbsensiSiswa::class, SesiKelas::class, 'kelas_id', 'sesi_kelas_id');
     }
 }

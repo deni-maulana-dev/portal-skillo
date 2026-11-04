@@ -8,7 +8,7 @@ class Siswa extends Model
 {
     protected $table = 'siswa';
 
-    protected $fillable = ['nim', 'nama'];
+    protected $fillable = ['nim', 'nama', 'status'];
 
     public function kelas()
     {
@@ -16,8 +16,8 @@ class Siswa extends Model
                     ->withTimestamps();
     }
 
-    public function absensi()
+    public function absensiSiswa()
     {
-        return $this->hasMany(Absensi::class, 'siswa_id');
+        return $this->hasMany(AbsensiSiswa::class, 'siswa_id');
     }
 }

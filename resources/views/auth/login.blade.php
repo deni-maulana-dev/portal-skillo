@@ -3,107 +3,276 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — Skillo Academy</title>
+    <title>Login Staff — Skillo Academy</title>
+
+    <!-- Google Fonts: Montserrat (Headings) & Plus Jakarta Sans (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ asset('images/skillo-logo.png') }}">
+
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
     <style>
+        :root {
+            --skillo-primary: #ee4c37;
+            --skillo-primary-hover: #d94330;
+            --skillo-dark: #070B1F;
+            --skillo-amber: #fcd34d;
+            --skillo-bg: #FFF7E8;
+        }
+
         body {
-            background: linear-gradient(135deg, #312e81 0%, #1e1b4b 100%);
+            background-color: var(--skillo-bg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
+            color: #0f172a;
+            position: relative;
+            overflow-x: hidden;
         }
-        .login-card { border-radius: 16px; overflow: hidden; }
-        .login-header { background: #4f46e5; }
-        .btn-login { background: #4f46e5; border: none; }
-        .btn-login:hover { background: #4338ca; }
-        .form-control:focus { border-color: #4f46e5; box-shadow: 0 0 0 .25rem rgba(79,70,229,.2); }
-        .akun-info { background: #f8fafc; border-radius: 8px; border-left: 4px solid #4f46e5; }
+
+        /* Subtle background glow effect */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(238, 76, 55, 0.08) 0%, rgba(253, 211, 77, 0.08) 70%, transparent 100%);
+            top: -100px;
+            right: -100px;
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .login-card {
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid rgba(238, 76, 55, 0.12);
+            background: #ffffff;
+            box-shadow: 0 25px 50px -12px rgba(7, 11, 31, 0.12);
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-header {
+            background: var(--skillo-dark);
+            border-bottom: 3px solid var(--skillo-primary);
+        }
+
+        /* Form area background watermark */
+        .login-card-body {
+            position: relative;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+
+        .login-card-body::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 310px;
+            height: 310px;
+            background-image: url('{{ asset("images/skillo-logo.png") }}');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.08; /* Samar, elegan, dan proporsional */
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .login-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-skillo-login {
+            background-color: var(--skillo-primary);
+            color: #ffffff;
+            border-radius: 9999px;
+            font-weight: 800;
+            font-family: 'Montserrat', sans-serif;
+            border: none;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 20px -3px rgba(238, 76, 55, 0.35);
+        }
+        .btn-skillo-login:hover {
+            background-color: var(--skillo-primary-hover);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 24px -3px rgba(238, 76, 55, 0.45);
+        }
+
+        .form-control {
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-size: 0.9rem;
+            border: 1.5px solid #e2e8f0;
+            background-color: rgba(248, 250, 252, 0.85);
+            transition: all 0.2s ease;
+        }
+        .form-control:focus {
+            background-color: #ffffff;
+            border-color: var(--skillo-primary);
+            box-shadow: 0 0 0 4px rgba(238, 76, 55, 0.12);
+        }
+
+        .input-group-text {
+            background-color: rgba(248, 250, 252, 0.85);
+        }
+
+        .skillo-badge-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 9999px;
+            border: 1px solid #fee2e2;
+            background: #fff4f2;
+            padding: 5px 14px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--skillo-primary);
+        }
     </style>
 </head>
 <body>
+
+<!-- Pop-up Toast Notifications (Skillo Academy - Atas Tengah Layar) -->
+<div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 99999; min-width: 360px; max-width: 90vw;">
+    @if(session('success'))
+        <div class="toast align-items-center border-0 mb-2 fade" role="alert" aria-live="assertive" aria-atomic="true"
+             style="background: #070B1F; color: #ffffff; border-radius: 18px; border: 2px solid #10b981; box-shadow: 0 20px 30px -5px rgba(7, 11, 31, 0.45);">
+            <div class="d-flex align-items-center justify-content-between p-3 border-bottom border-white border-opacity-10">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-amber-300 text-dark fw-black px-2.5 py-1.5 me-2" style="font-family: 'Montserrat', sans-serif; letter-spacing: 0.5px;">
+                        <img src="{{ asset('images/skillo-logo.png') }}" alt="Logo" style="height: 16px; width: 16px; object-fit: contain; vertical-align: -2px;" class="me-1">SKILLO ACADEMY
+                    </span>
+                    <span class="badge bg-success text-white fw-bold">BERHASIL</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="p-3 d-flex align-items-center">
+                <i class="bi bi-check-circle-fill text-success fs-3 me-3"></i>
+                <div class="text-white fw-semibold" style="font-size: 0.95rem;">
+                    {{ session('success') }}
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="toast align-items-center border-0 mb-2 fade" role="alert" aria-live="assertive" aria-atomic="true"
+             style="background: #070B1F; color: #ffffff; border-radius: 18px; border: 2px solid #ee4c37; box-shadow: 0 20px 30px -5px rgba(7, 11, 31, 0.45);">
+            <div class="d-flex align-items-center justify-content-between p-3 border-bottom border-white border-opacity-10">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-amber-300 text-dark fw-black px-2.5 py-1.5 me-2" style="font-family: 'Montserrat', sans-serif; letter-spacing: 0.5px;">
+                        <img src="{{ asset('images/skillo-logo.png') }}" alt="Logo" style="height: 16px; width: 16px; object-fit: contain; vertical-align: -2px;" class="me-1">SKILLO ACADEMY
+                    </span>
+                    <span class="badge bg-danger text-white fw-bold">PERHATIAN</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="p-3 d-flex align-items-center">
+                <i class="bi bi-exclamation-circle-fill text-danger fs-3 me-3"></i>
+                <div class="text-white fw-semibold" style="font-size: 0.95rem;">
+                    {{ $errors->first() }}
+                </div>
+            </div>
+        </div>
+    @endif
+</div>
+
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-12 col-sm-9 col-md-7 col-lg-5">
-            <div class="card shadow-lg login-card border-0">
-                <!-- Header -->
-                <div class="login-header p-5 text-center text-white">
-                    <i class="bi bi-mortarboard-fill" style="font-size: 2.5rem;"></i>
-                    <h4 class="fw-extrabold mt-2 mb-0">SKILLO ACADEMY</h4>
-                    <p class="text-indigo-100 mt-1 mb-0 opacity-75 small">Portal Staff — Sistem Informasi Akademik</p>
+            <div class="card login-card">
+                <!-- Header Card (Skillo Dark Brand Header) -->
+                <div class="login-header p-4 p-md-5 text-center text-white">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-sm"
+                         style="width: 72px; height: 72px; background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(238, 76, 55, 0.4); padding: 8px;">
+                        <img src="{{ asset('images/skillo-logo.png') }}" alt="Skillo Logo" style="width: 100%; height: 100%; object-fit: contain;">
+                    </div>
+                    <h3 class="fw-black mb-1" style="font-family: 'Montserrat', sans-serif; letter-spacing: 0.5px;">
+                        SKILLO <span style="color: var(--skillo-primary);">ACADEMY</span>
+                    </h3>
+                    <p class="text-white-50 small mb-0 fw-medium">Portal Staff — Sistem Informasi & Absensi</p>
                 </div>
 
-                <!-- Body -->
-                <div class="card-body p-4 p-md-5">
-                    @if($errors->any())
-                        <div class="alert alert-danger d-flex align-items-center mb-4 py-2" role="alert">
-                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                            <div>{{ $errors->first() }}</div>
+                <!-- Body (Watermark Logo Samar di Balik Form Input) -->
+                <div class="card-body login-card-body p-4 p-md-5">
+                    <div class="login-content">
+                        <div class="mb-4 text-center">
+                            <span class="skillo-badge-tag">
+                                <i class="bi bi-lock-fill"></i> Autentikasi Staf
+                            </span>
                         </div>
-                    @endif
 
-                    @if(session('success'))
-                        <div class="alert alert-success d-flex align-items-center mb-4 py-2">
-                            <i class="bi bi-check-circle-fill me-2"></i>
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
-                    <form action="{{ route('login.post') }}" method="POST">
-                        @csrf
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold text-secondary small">Email</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0">
-                                    <i class="bi bi-envelope text-muted"></i>
-                                </span>
-                                <input type="email" name="email" class="form-control border-start-0 bg-light"
-                                       value="{{ old('email') }}" required autofocus placeholder="nama@skillo.id">
+                        <form action="{{ route('login.post') }}" method="POST">
+                            @csrf
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Email Terdaftar</label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-end-0 text-muted" style="border-radius: 12px 0 0 12px;">
+                                        <i class="bi bi-envelope"></i>
+                                    </span>
+                                    <input type="email" name="email" class="form-control border-start-0"
+                                           value="{{ old('email') }}" required autofocus placeholder="nama@skillo.id"
+                                           style="border-radius: 0 12px 12px 0;">
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold text-secondary small">Password</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0">
-                                    <i class="bi bi-lock text-muted"></i>
-                                </span>
-                                <input type="password" name="password" id="passwordInput"
-                                       class="form-control border-start-0 border-end-0 bg-light"
-                                       required placeholder="••••••••">
-                                <button class="input-group-text bg-light border-start-0" type="button"
-                                        onclick="togglePassword()">
-                                    <i class="bi bi-eye" id="eyeIcon"></i>
-                                </button>
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small text-secondary">Password Akun</label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-end-0 text-muted" style="border-radius: 12px 0 0 12px;">
+                                        <i class="bi bi-shield-lock"></i>
+                                    </span>
+                                    <input type="password" name="password" id="passwordInput"
+                                           class="form-control border-start-0 border-end-0"
+                                           required placeholder="••••••••">
+                                    <button class="input-group-text border-start-0 text-secondary" type="button"
+                                            onclick="togglePassword()" style="border-radius: 0 12px 12px 0;">
+                                        <i class="bi bi-eye" id="eyeIcon"></i>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="remember" id="remember">
-                                <label class="form-check-label small text-muted" for="remember">Ingat saya</label>
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="remember" id="remember" style="cursor: pointer;">
+                                    <label class="form-check-label small text-secondary fw-medium" for="remember" style="cursor: pointer;">
+                                        Ingat saya di perangkat ini
+                                    </label>
+                                </div>
                             </div>
-                        </div>
 
-                        <button type="submit" class="btn btn-login btn-primary w-100 fw-semibold py-2">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
-                        </button>
-                    </form>
-
-                    <!-- Info akun default -->
-                    <div class="akun-info p-3 mt-4">
-                        <p class="fw-bold mb-1 small">Akun Demo:</p>
-                        <p class="mb-1 small"><strong>Admin:</strong> admin@skillo.id</p>
-                        <p class="mb-1 small"><strong>Guru:</strong> guru@skillo.id</p>
-                        <p class="mb-0 small text-muted">Password: <code>password123</code></p>
+                            <button type="submit" class="btn btn-skillo-login w-100 py-3">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Portal
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
 
-            <p class="text-center text-white opacity-50 small mt-4">
-                &copy; {{ date('Y') }} PT Skillo Logic Indonesia. All rights reserved.
-            </p>
+            <div class="text-center mt-4">
+                <p class="text-secondary small fw-semibold mb-0" style="font-size: 0.8rem;">
+                    &copy; {{ date('Y') }} PT Skillo Logic Indonesia. All rights reserved.
+                </p>
+                <small class="text-muted" style="font-size: 0.75rem;">Tempat Anak Belajar Coding, Desain & Teknologi</small>
+            </div>
         </div>
     </div>
 </div>
@@ -121,6 +290,18 @@
             icon.className = 'bi bi-eye';
         }
     }
+
+    // Inisialisasi dan tampilkan Pop-up Notifikasi Skillo Academy (otomatis hilang setelah 5 detik)
+    document.addEventListener('DOMContentLoaded', function () {
+        const toastElList = document.querySelectorAll('.toast');
+        toastElList.forEach(function (toastEl) {
+            const toast = new bootstrap.Toast(toastEl, {
+                autohide: true,
+                delay: 5000 // 5 detik
+            });
+            toast.show();
+        });
+    });
 </script>
 </body>
 </html>

@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Absensi;
+use App\Models\AbsensiSiswa;
 use App\Models\Kelas;
+use App\Models\SesiKelas;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -18,11 +19,11 @@ class ExportController extends Controller
     public function export(Request $request)
     {
         $request->validate([
-            'format'     => 'required|in:excel,pdf',
-            'kelas_id'   => 'nullable|exists:kelas,id',
+            'format'        => 'required|in:excel,pdf',
+            'kelas_id'      => 'nullable|exists:kelas,id',
             'tanggal_mulai' => 'required|date',
             'tanggal_akhir' => 'required|date|after_or_equal:tanggal_mulai',
-            'periode'    => 'nullable|in:mingguan,bulanan',
+            'periode'       => 'nullable|in:mingguan,bulanan',
         ]);
 
         $user     = auth()->user();
@@ -31,21 +32,31 @@ class ExportController extends Controller
         $tglAkhir = $request->tanggal_akhir;
         $kelasId  = $request->kelas_id;
 
-        // Guru hanya boleh export kelasnya sendiri
+        $guruKelasIds = collect();
         if ($user->role === 'guru') {
-            $kelas = Kelas::where('guru_id', $user->id)->first();
-            $kelasId = $kelas?->id;
+            $guruKelasIds = Kelas::where('guru_id', $user->id)->pluck('id');
         }
 
-        $query = Absensi::with(['kelas.guru', 'siswa'])
-            ->whereBetween('tanggal', [$tglMulai, $tglAkhir])
-            ->orderBy('tanggal', 'asc')
-            ->orderBy('kelas_id')
-            ->orderBy('siswa_id');
+        $query = AbsensiSiswa::with(['sesiKelas.kelas.guru', 'sesiKelas.guru', 'siswa'])
+            ->whereHas('sesiKelas', function ($q) use ($tglMulai, $tglAkhir, $kelasId, $guruKelasIds, $user) {
+                $q->whereBetween('tanggal', [$tglMulai, $tglAkhir]);
 
-        if ($kelasId) {
-            $query->where('kelas_id', $kelasId);
-        }
+                // Proteksi Otorisasi: Guru hanya boleh export kelas yang ditugaskan kepadanya
+                if ($user->role === 'guru') {
+                    if ($guruKelasIds->isEmpty()) {
+                        $q->whereRaw('1 = 0');
+                    } elseif ($kelasId && $guruKelasIds->contains($kelasId)) {
+                        $q->where('kelas_id', $kelasId);
+                    } else {
+                        $q->whereIn('kelas_id', $guruKelasIds);
+                    }
+                } elseif ($kelasId) {
+                    $q->where('kelas_id', $kelasId);
+                }
+            })
+            ->join('sesi_kelas', 'absensi_siswa.sesi_kelas_id', '=', 'sesi_kelas.id')
+            ->orderBy('sesi_kelas.tanggal', 'asc')
+            ->select('absensi_siswa.*');
 
         $rows = $query->get();
 

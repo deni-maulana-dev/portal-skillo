@@ -46,7 +46,7 @@
                 <td><strong>{{ $row->siswa?->nama }}</strong></td>
                 <td><span class="badge">{{ $row->siswa?->nim }}</span></td>
                 <td>{{ $row->kelas?->nama_kelas }}</td>
-                <td>{{ $row->kelas?->guru?->name }}</td>
+                <td>{{ $row->guru?->name }}</td>
                 <td class="status-{{ $row->status }}">{{ strtoupper($row->status) }}</td>
                 <td style="color:#374151">{{ $row->notes ?? '—' }}</td>
             </tr>

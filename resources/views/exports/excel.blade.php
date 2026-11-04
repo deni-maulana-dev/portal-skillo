@@ -27,7 +27,7 @@
                 <td><strong>{{ $row->siswa?->nama }}</strong></td>
                 <td>{{ $row->siswa?->nim }}</td>
                 <td>{{ $row->kelas?->nama_kelas }}</td>
-                <td>{{ $row->kelas?->guru?->name }}</td>
+                <td>{{ $row->guru?->name }}</td>
                 <td style="font-weight:bold;text-transform:uppercase;">{{ $row->status }}</td>
                 <td>{{ $row->notes ?? '-' }}</td>
             </tr>
