@@ -18,7 +18,7 @@ class AdminController extends Controller
         $kelasList  = Kelas::with(['guru', 'siswa'])->withCount('siswa')->latest()->get();
         $totalGuru  = User::where('role', 'guru')->count();
         $totalSiswa = Siswa::count();
-        $guruList      = User::where('role', 'guru')->orderBy('name')->get();
+        $guruList      = User::where('role', 'guru')->with('kelas')->orderBy('name')->get();
         $arsipGuruList = User::onlyTrashed()->where('role', 'guru')->orderBy('name')->get();
         $allSiswa      = Siswa::with('kelas')->orderBy('nama')->get();
 
@@ -91,7 +91,7 @@ class AdminController extends Controller
     {
         $request->validate([
             'kelas_id'   => 'required|exists:kelas,id',
-            'tipe_input' => 'nullable|in:baru,pilih,massal',
+            'tipe_input' => 'nullable|in:baru,pilih',
         ]);
 
         $kelas     = Kelas::findOrFail($request->kelas_id);
@@ -124,23 +124,18 @@ class AdminController extends Controller
         }
 
         // 2. Pilih Murid yang Sudah Terdaftar
-        if ($tipeInput === 'pilih') {
-            $request->validate([
-                'siswa_id' => 'required|exists:siswa,id',
-            ]);
+        $request->validate([
+            'siswa_id' => 'required|exists:siswa,id',
+        ]);
 
-            $siswa = Siswa::findOrFail($request->siswa_id);
+        $siswa = Siswa::findOrFail($request->siswa_id);
 
-            if ($kelas->siswa()->where('siswa_id', $siswa->id)->exists()) {
-                return back()->with('error', 'Murid "' . $siswa->nama . '" sudah ada di kelas ini.');
-            }
-
-            $kelas->siswa()->attach($siswa->id);
-            return back()->with('success', 'Murid "' . $siswa->nama . '" berhasil didaftarkan ke kelas ' . $kelas->nama_kelas . '!');
+        if ($kelas->siswa()->where('siswa_id', $siswa->id)->exists()) {
+            return back()->with('error', 'Murid "' . $siswa->nama . '" sudah ada di kelas ini.');
         }
 
-        // 3. Fallback input massal jika ada request
-        return $this->storeSiswaMassal($request);
+        $kelas->siswa()->attach($siswa->id);
+        return back()->with('success', 'Murid "' . $siswa->nama . '" berhasil didaftarkan ke kelas ' . $kelas->nama_kelas . '!');
     }
 
     public function destroyKelasSiswa(Kelas $kelas, Siswa $siswa)
@@ -154,50 +149,6 @@ class AdminController extends Controller
         $nama = $siswa->nama;
         $siswa->delete();
         return back()->with('success', 'Data murid "' . $nama . '" berhasil dihapus secara permanen dari sistem.');
-    }
-
-    // --- Input Siswa Massal (Daftar NIM) ---
-    public function storeSiswaMassal(Request $request)
-    {
-        $request->validate([
-            'kelas_id'  => 'required|exists:kelas,id',
-            'nim_list'  => 'required|string|max:5000',
-        ]);
-
-        $kelas   = Kelas::findOrFail($request->kelas_id);
-        $nimList = array_map('trim', explode(',', $request->nim_list));
-        $nimList = array_filter($nimList); // buang yang kosong
-
-        $berhasil = 0;
-        $gagal    = 0;
-
-        foreach ($nimList as $nim) {
-            $nim = strtoupper($nim);
-
-            // Batasi panjang string NIM yang wajar
-            if (strlen($nim) > 50) {
-                $gagal++;
-                continue;
-            }
-
-            // Cari atau buat siswa berdasarkan NIM
-            $siswa = Siswa::firstOrCreate(['nim' => $nim], ['nama' => 'Siswa ' . $nim]);
-
-            // Daftarkan ke kelas jika belum terdaftar
-            if (!$kelas->siswa()->where('siswa_id', $siswa->id)->exists()) {
-                $kelas->siswa()->attach($siswa->id);
-                $berhasil++;
-            } else {
-                $gagal++;
-            }
-        }
-
-        $msg = $berhasil . ' murid berhasil didaftarkan ke kelas ' . $kelas->nama_kelas . '.';
-        if ($gagal > 0) {
-            $msg .= ' ' . $gagal . ' NIM sudah terdaftar (dilewati).';
-        }
-
-        return back()->with('success', $msg);
     }
 
     // --- Manajemen Guru ---

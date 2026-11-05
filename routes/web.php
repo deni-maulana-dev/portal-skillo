@@ -46,7 +46,6 @@ Route::middleware(['auth'])->group(function () {
         // Siswa
         Route::post('/siswa', [AdminController::class, 'storeSiswa'])->name('siswa.store');
         Route::delete('/siswa/{siswa}', [AdminController::class, 'destroySiswa'])->name('siswa.destroy');
-        Route::post('/siswa/massal', [AdminController::class, 'storeSiswaMassal'])->name('siswa.massal');
 
         // Guru
         Route::post('/guru', [AdminController::class, 'storeGuru'])->name('guru.store');

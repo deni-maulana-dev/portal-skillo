@@ -44,10 +44,13 @@
                      style="width:56px; height:56px; background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 16px;">
                     <i class="bi bi-person-video3 fs-3" style="color: #059669;"></i>
                 </div>
-                <div>
-                    <span class="text-uppercase fw-bold text-secondary font-monsserat" style="font-size: 0.72rem; letter-spacing: 0.5px;">Guru & Mentor</span>
-                    <h3 class="fw-black mb-0 font-monsserat text-success" style="font-size: 1.85rem;">{{ $totalGuru }}</h3>
-                    <small class="text-muted" style="font-size: 0.75rem;">Staf Pengajar Terdaftar</small>
+                <div class="flex-grow-1">
+                    <span class="text-uppercase fw-extrabold text-secondary font-monsserat d-block" style="font-size: 0.75rem; letter-spacing: 0.75px;">TOTAL GURU</span>
+                    <h3 class="fw-black mb-0 font-monsserat text-success" style="font-size: 1.85rem; line-height: 1.15;">{{ $totalGuru }}</h3>
+                    <a href="javascript:void(0)" class="text-decoration-none fw-bold small text-primary d-inline-flex align-items-center gap-1 mt-1"
+                       data-bs-toggle="modal" data-bs-target="#modalSemuaGuru" style="font-size: 0.8rem;">
+                        Lihat Semua <i class="bi bi-arrow-right-short fs-6"></i>
+                    </a>
                 </div>
             </div>
         </div>
@@ -238,39 +241,41 @@
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="border-radius: 14px; min-width: 240px; z-index: 1050;">
                                         <li>
-                                            <form action="{{ route('admin.guru.destroy', $guru->id) }}" method="POST">
-                                                @csrf @method('DELETE')
-                                                <input type="hidden" name="tipe_hapus" value="daftar">
-                                                <button type="submit" class="dropdown-item p-2.5 rounded-3 d-flex align-items-center gap-2.5 text-start"
-                                                        onclick="return confirm('Hapus {{ $guru->name }} dari daftar guru aktif?')">
-                                                    <div class="rounded-circle d-flex align-items-center justify-content-center shrink-0"
-                                                         style="width: 32px; height: 32px; background: #fff9e8; border: 1px solid #fef3c7;">
-                                                        <i class="bi bi-person-dash-fill text-warning"></i>
-                                                    </div>
-                                                    <div>
-                                                        <span class="fw-bold text-dark d-block" style="font-size: 0.85rem;">Hapus dari Daftar</span>
-                                                        <small class="text-muted d-block" style="font-size: 0.72rem; line-height: 1.2;">Lepas dari pengajar aktif</small>
-                                                    </div>
-                                                </button>
-                                            </form>
+                                            <button type="button"
+                                                    class="dropdown-item p-2.5 rounded-3 d-flex align-items-center gap-2.5 text-start"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalKonfirmasiHapusGuruDaftar"
+                                                    data-action="{{ route('admin.guru.destroy', $guru->id) }}"
+                                                    data-guru-nama="{{ $guru->name }}"
+                                                    data-guru-email="{{ $guru->email }}">
+                                                <div class="rounded-circle d-flex align-items-center justify-content-center shrink-0"
+                                                     style="width: 32px; height: 32px; background: #fff9e8; border: 1px solid #fef3c7;">
+                                                    <i class="bi bi-person-dash-fill text-warning"></i>
+                                                </div>
+                                                <div>
+                                                    <span class="fw-bold text-dark d-block" style="font-size: 0.85rem;">Hapus dari Daftar</span>
+                                                    <small class="text-muted d-block" style="font-size: 0.72rem; line-height: 1.2;">Lepas dari pengajar aktif</small>
+                                                </div>
+                                            </button>
                                         </li>
                                         <li><hr class="dropdown-divider my-1"></li>
                                         <li>
-                                            <form action="{{ route('admin.guru.destroy', $guru->id) }}" method="POST">
-                                                @csrf @method('DELETE')
-                                                <input type="hidden" name="tipe_hapus" value="permanen">
-                                                <button type="submit" class="dropdown-item p-2.5 rounded-3 d-flex align-items-center gap-2.5 text-start"
-                                                        onclick="return confirm('PERINGATAN: Apakah Anda yakin ingin menghapus akun guru {{ $guru->name }} secara permanen dari sistem database?')">
-                                                    <div class="rounded-circle d-flex align-items-center justify-content-center shrink-0"
-                                                         style="width: 32px; height: 32px; background: #fff5f5; border: 1px solid #fee2e2;">
-                                                        <i class="bi bi-trash-fill text-danger"></i>
-                                                    </div>
-                                                    <div>
-                                                        <span class="fw-bold text-danger d-block" style="font-size: 0.85rem;">Hapus Permanen</span>
-                                                        <small class="text-muted d-block" style="font-size: 0.72rem; line-height: 1.2;">Hapus total dari database</small>
-                                                    </div>
-                                                </button>
-                                            </form>
+                                            <button type="button"
+                                                    class="dropdown-item p-2.5 rounded-3 d-flex align-items-center gap-2.5 text-start"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalKonfirmasiHapusGuruPermanen"
+                                                    data-action="{{ route('admin.guru.destroy', $guru->id) }}"
+                                                    data-guru-nama="{{ $guru->name }}"
+                                                    data-guru-email="{{ $guru->email }}">
+                                                <div class="rounded-circle d-flex align-items-center justify-content-center shrink-0"
+                                                     style="width: 32px; height: 32px; background: #fff5f5; border: 1px solid #fee2e2;">
+                                                    <i class="bi bi-trash-fill text-danger"></i>
+                                                </div>
+                                                <div>
+                                                    <span class="fw-bold text-danger d-block" style="font-size: 0.85rem;">Hapus Permanen</span>
+                                                    <small class="text-muted d-block" style="font-size: 0.72rem; line-height: 1.2;">Hapus total dari database</small>
+                                                </div>
+                                            </button>
                                         </li>
                                     </ul>
                                 </div>
@@ -675,6 +680,111 @@
 </div>
 
 {{-- ============================================================ --}}
+{{-- MODAL: Kelola Seluruh Data Guru & Mentor (Master Data) --}}
+{{-- ============================================================ --}}
+<div class="modal fade" id="modalSemuaGuru" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header text-white" style="background: var(--skillo-dark);">
+                <div>
+                    <h6 class="modal-title fw-bold font-monsserat mb-0">
+                        <i class="bi bi-person-video3 me-2" style="color: #10b981;"></i>Master Data Seluruh Guru & Mentor
+                    </h6>
+                    <small class="text-white-50">Total {{ $totalGuru }} guru & mentor yang terdaftar di sistem Skillo Academy</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="p-3 mb-3 rounded-3" style="background: #f0fdf4; border: 1.5px solid #bbf7d0;">
+                    <span class="text-secondary small fw-bold d-block text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Informasi Master Data</span>
+                    <h6 class="fw-black font-monsserat mb-0" style="color: var(--skillo-dark);">Database Seluruh Guru & Mentor</h6>
+                    <small class="text-muted">Kelola data mentor, kredensial login, kontak WhatsApp, kelas yang diampu, serta opsi penghapusan permanen.</small>
+                </div>
+
+                @if($guruList->isEmpty())
+                    <div class="text-center py-5 text-muted">
+                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; background: #f0fdf4; border: 1px solid #bbf7d0;">
+                            <i class="bi bi-person-badge fs-2" style="color: #059669;"></i>
+                        </div>
+                        <h6 class="fw-bold font-monsserat text-dark">Belum Ada Guru Terdaftar</h6>
+                        <p class="small text-muted mb-0">Belum ada akun guru atau mentor yang terdaftar di sistem.</p>
+                    </div>
+                @else
+                    <div class="table-responsive border rounded-3 overflow-hidden">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light" style="border-bottom: 2px solid #f1f5f9;">
+                                <tr class="text-secondary small fw-bold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                    <th class="px-3 py-2.5" style="width: 50px;">No</th>
+                                    <th class="py-2.5">Nama Mentor</th>
+                                    <th class="py-2.5">Username</th>
+                                    <th class="py-2.5">Email</th>
+                                    <th class="py-2.5">No. Telepon / WhatsApp</th>
+                                    <th class="py-2.5">Kelas Yang Diampu</th>
+                                    <th class="px-3 py-2.5 text-end" style="width: 180px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($guruList as $idx => $g)
+                                <tr>
+                                    <td class="px-3 fw-bold text-muted small">{{ $idx + 1 }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img src="https://ui-avatars.com/api/?name={{ urlencode($g->name) }}&background=f0fdf4&color=059669&bold=true&rounded=true"
+                                                 class="avatar-sm border" alt="">
+                                            <span class="fw-bold font-monsserat text-dark" style="font-size: 0.92rem;">{{ $g->name }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="small text-muted font-monospace">{{ $g->username }}</td>
+                                    <td class="small fw-medium text-dark">{{ $g->email }}</td>
+                                    <td>
+                                        @if(!empty($g->no_hp))
+                                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $g->no_hp) }}" target="_blank"
+                                               class="badge rounded-pill bg-light text-success border text-decoration-none py-1 px-2.5 fw-semibold" title="Chat WhatsApp">
+                                                <i class="bi bi-whatsapp me-1 text-success"></i>{{ $g->no_hp }}
+                                            </a>
+                                        @else
+                                            <span class="text-muted small fst-italic">-</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @forelse($g->kelas as $k)
+                                            <span class="badge rounded-pill bg-light text-dark border px-2 py-0.5 me-1 mb-1 fw-semibold" style="font-size: 0.7rem;">
+                                                {{ $k->nama_kelas }}
+                                            </span>
+                                        @empty
+                                            <span class="badge rounded-pill bg-light text-muted border px-2 py-0.5 fst-italic" style="font-size: 0.7rem;">
+                                                Belum mengampu kelas
+                                            </span>
+                                        @endforelse
+                                    </td>
+                                    <td class="px-3 text-end text-nowrap">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 fw-bold"
+                                                style="font-size: 0.75rem;"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalKonfirmasiHapusGuruPermanen"
+                                                data-action="{{ route('admin.guru.destroy', $g->id) }}"
+                                                data-guru-nama="{{ $g->name }}"
+                                                data-guru-email="{{ $g->email }}"
+                                                title="Hapus Data Mentor Secara Permanen">
+                                            <i class="bi bi-trash-fill me-1"></i>Hapus Data Mentor
+                                        </button>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-sm btn-skillo-outline" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- ============================================================ --}}
 {{-- MODAL: Tambah Guru --}}
 {{-- ============================================================ --}}
 <div class="modal fade" id="modalTambahGuru" tabindex="-1" aria-hidden="true">
@@ -761,14 +871,17 @@
                                             <i class="bi bi-arrow-counterclockwise me-1"></i>Pulihkan ke Daftar
                                         </button>
                                     </form>
-                                    <form action="{{ route('admin.guru.destroy', $ag->id) }}" method="POST" class="d-inline"
-                                          onsubmit="return confirm('PERINGATAN: Apakah Anda yakin ingin menghapus akun guru {{ $ag->name }} secara permanen dari sistem database?')">
-                                        @csrf @method('DELETE')
-                                        <input type="hidden" name="tipe_hapus" value="permanen">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 fw-bold" style="font-size: 0.75rem;">
-                                            <i class="bi bi-trash-fill me-1"></i>Hapus Permanen
-                                        </button>
-                                    </form>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 fw-bold"
+                                            style="font-size: 0.75rem;"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalKonfirmasiHapusGuruPermanen"
+                                            data-action="{{ route('admin.guru.destroy', $ag->id) }}"
+                                            data-guru-nama="{{ $ag->name }}"
+                                            data-guru-email="{{ $ag->email }}"
+                                            title="Hapus Permanen">
+                                        <i class="bi bi-trash-fill me-1"></i>Hapus Permanen
+                                    </button>
                                 </td>
                             </tr>
                             @endforeach
@@ -928,6 +1041,104 @@
     </div>
 </div>
 
+{{-- ============================================================ --}}
+{{-- MODAL KONFIRMASI: Hapus Permanen Akun Guru & Mentor --}}
+{{-- ============================================================ --}}
+<div class="modal fade" id="modalKonfirmasiHapusGuruPermanen" tabindex="-1" aria-hidden="true" style="z-index: 1070;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content overflow-hidden border-0 shadow-lg" style="border-radius: 16px;">
+            <div class="modal-header text-white" style="background: var(--skillo-dark);">
+                <h6 class="modal-title fw-bold font-monsserat mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-2" style="color: var(--skillo-primary);"></i>Konfirmasi Hapus Permanen Mentor
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formHapusGuruPermanen" method="POST">
+                @csrf
+                @method('DELETE')
+                <input type="hidden" name="tipe_hapus" value="permanen">
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-3" style="background: #fff4f2; border: 1.5px solid #fee2e2;">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center shrink-0"
+                             style="width: 48px; height: 48px; background: #fee2e2; color: var(--skillo-primary);">
+                            <i class="bi bi-trash-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <span class="text-secondary small fw-bold d-block text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Hapus Permanen Mentor</span>
+                            <h6 class="fw-black font-monsserat mb-0 text-dark" id="hapusGuruNama">Nama Mentor</h6>
+                            <small class="text-muted" id="hapusGuruEmail">mentor@skillo.id</small>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-3" style="background: #fff9e8; border: 1.5px solid #fef3c7;">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-exclamation-circle-fill fs-5 shrink-0" style="color: #d97706;"></i>
+                            <div class="small text-secondary">
+                                Tindakan ini bersifat <strong>permanen dan tidak dapat dibatalkan</strong>. Akun mentor beserta seluruh kredensial login dan penugasan kelasnya akan dihapus secara total dari sistem database.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-skillo-outline" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold shadow-xs">
+                        <i class="bi bi-trash-fill me-1"></i>Hapus Permanen Mentor
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{-- ============================================================ --}}
+{{-- MODAL KONFIRMASI: Hapus Guru dari Daftar Aktif --}}
+{{-- ============================================================ --}}
+<div class="modal fade" id="modalKonfirmasiHapusGuruDaftar" tabindex="-1" aria-hidden="true" style="z-index: 1070;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content overflow-hidden border-0 shadow-lg" style="border-radius: 16px;">
+            <div class="modal-header text-white" style="background: var(--skillo-dark);">
+                <h6 class="modal-title fw-bold font-monsserat mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-2" style="color: var(--skillo-amber);"></i>Konfirmasi Hapus dari Daftar
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formHapusGuruDaftar" method="POST">
+                @csrf
+                @method('DELETE')
+                <input type="hidden" name="tipe_hapus" value="daftar">
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-3" style="background: #fff9e8; border: 1.5px solid #fef3c7;">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center shrink-0"
+                             style="width: 48px; height: 48px; background: #fef3c7; color: #d97706;">
+                            <i class="bi bi-person-dash-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <span class="text-secondary small fw-bold d-block text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Hapus dari Daftar Aktif</span>
+                            <h6 class="fw-black font-monsserat mb-0 text-dark" id="hapusDaftarGuruNama">Nama Mentor</h6>
+                            <small class="text-muted" id="hapusDaftarGuruInfo">mentor@skillo.id</small>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-3" style="background: #f8fafc; border: 1.5px solid #e2e8f0;">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-info-circle-fill text-secondary fs-5 shrink-0"></i>
+                            <div class="small text-secondary">
+                                Guru hanya akan dilepas dari pengampu kelas dan daftar pengajar aktif. <strong>Data akun dan riwayat catatan mengajar tetap tersimpan aman di database</strong> serta dapat dipulihkan kapan saja melalui arsip.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-skillo-outline" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-skillo-amber rounded-pill px-4 fw-bold shadow-xs">
+                        <i class="bi bi-person-dash-fill me-1"></i>Hapus dari Daftar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @push('scripts')
@@ -1059,6 +1270,56 @@
         });
 
         modalHapusMurid.addEventListener('hidden.bs.modal', function() {
+            if (document.querySelectorAll('.modal.show').length > 0) {
+                document.body.classList.add('modal-open');
+            }
+        });
+    }
+
+    // Modal Konfirmasi Hapus Guru Secara Permanen
+    const modalHapusGuruPermanen = document.getElementById('modalKonfirmasiHapusGuruPermanen');
+    if (modalHapusGuruPermanen) {
+        modalHapusGuruPermanen.addEventListener('show.bs.modal', function(e) {
+            const btn = e.relatedTarget;
+            if (btn) {
+                document.getElementById('formHapusGuruPermanen').action = btn.dataset.action;
+                document.getElementById('hapusGuruNama').textContent = btn.dataset.guruNama;
+                document.getElementById('hapusGuruEmail').textContent = btn.dataset.guruEmail || '-';
+            }
+            setTimeout(() => {
+                const backdrops = document.querySelectorAll('.modal-backdrop');
+                if (backdrops.length > 1) {
+                    backdrops[backdrops.length - 1].style.zIndex = '1065';
+                }
+            }, 10);
+        });
+
+        modalHapusGuruPermanen.addEventListener('hidden.bs.modal', function() {
+            if (document.querySelectorAll('.modal.show').length > 0) {
+                document.body.classList.add('modal-open');
+            }
+        });
+    }
+
+    // Modal Konfirmasi Hapus Guru dari Daftar Aktif
+    const modalHapusGuruDaftar = document.getElementById('modalKonfirmasiHapusGuruDaftar');
+    if (modalHapusGuruDaftar) {
+        modalHapusGuruDaftar.addEventListener('show.bs.modal', function(e) {
+            const btn = e.relatedTarget;
+            if (btn) {
+                document.getElementById('formHapusGuruDaftar').action = btn.dataset.action;
+                document.getElementById('hapusDaftarGuruNama').textContent = btn.dataset.guruNama;
+                document.getElementById('hapusDaftarGuruInfo').textContent = btn.dataset.guruEmail || '-';
+            }
+            setTimeout(() => {
+                const backdrops = document.querySelectorAll('.modal-backdrop');
+                if (backdrops.length > 1) {
+                    backdrops[backdrops.length - 1].style.zIndex = '1065';
+                }
+            }, 10);
+        });
+
+        modalHapusGuruDaftar.addEventListener('hidden.bs.modal', function() {
             if (document.querySelectorAll('.modal.show').length > 0) {
                 document.body.classList.add('modal-open');
             }

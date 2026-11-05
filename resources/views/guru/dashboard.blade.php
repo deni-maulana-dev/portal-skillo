@@ -6,32 +6,19 @@
 
 {{-- Header Kelas --}}
 @if($kelas)
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-    <div>
-        <div class="d-flex align-items-center gap-2 mb-2">
-            <span class="skillo-tag">
-                <i class="bi bi-journal-bookmark-fill"></i> Jurnal Mengajar
-            </span>
-            <span class="text-secondary small fw-semibold" id="currentDate"></span>
-        </div>
-        <h2 class="fw-black mb-1 font-monsserat" style="font-size: 1.85rem; letter-spacing: -0.03em;">
-            {{ $kelas->nama_kelas }}
-        </h2>
-        <p class="text-secondary small mb-0">
-            Mentor Pengampu: <strong class="text-dark">{{ auth()->user()->name }}</strong>
-            @if($kelas->deskripsi)
-                &nbsp;&bull;&nbsp; <span class="text-muted">{{ Str::limit($kelas->deskripsi, 60) }}</span>
-            @endif
-        </p>
-    </div>
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-        <button class="btn btn-skillo-outline" data-bs-toggle="modal" data-bs-target="#modalExport">
-            <i class="bi bi-file-earmark-arrow-down-fill me-1"></i>Export Rekap
-        </button>
-        <span class="skillo-tag-amber">
-            Jurnal: <strong id="badgeTanggal" class="ms-1"></strong>
+<div class="mb-4">
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="skillo-tag">
+            <i class="bi bi-journal-bookmark-fill"></i> Jurnal Mengajar
         </span>
+        <span class="text-secondary small fw-semibold" id="currentDate"></span>
     </div>
+    <h2 class="fw-black mb-1 font-monsserat" style="font-size: 1.85rem; letter-spacing: -0.03em;">
+        {{ $kelas->nama_kelas }}
+    </h2>
+    <p class="text-secondary small mb-0 fw-bold">
+        {{ auth()->user()->name }}
+    </p>
 </div>
 @else
 <div class="card p-4 text-center my-4 border-warning" style="background: #fff9e8; border-radius: 20px;">
@@ -45,36 +32,14 @@
 @endif
 
 @if($kelas)
-{{-- Pilih Tanggal Jurnal --}}
-<div class="card mb-4">
-    <div class="card-body p-3">
-        <form method="GET" action="{{ route('guru.dashboard') }}" class="d-flex align-items-center gap-3 flex-wrap">
-            <label class="form-label fw-bold small text-secondary mb-0">
-                <i class="bi bi-calendar3 me-1 text-primary"></i>Pilih Tanggal Sesi:
-            </label>
-            <input type="date" name="tanggal" value="{{ $tanggal }}" class="form-control form-control-sm rounded-pill px-3" style="width:auto; font-weight: 600;"
-                   onchange="this.form.submit()">
-            <a href="{{ route('guru.dashboard') }}" class="btn btn-sm btn-skillo-outline">
-                <i class="bi bi-calendar-check me-1"></i>Hari Ini
-            </a>
-            <span class="text-muted small ms-auto d-none d-lg-block">
-                Sesi: <strong>{{ \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d F Y') }}</strong>
-            </span>
-        </form>
-    </div>
-</div>
-
 {{-- Form Absensi & Jurnal --}}
 <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <div>
-            <h5 class="fw-black mb-0 font-monsserat" style="font-size: 1.15rem;">
-                <i class="bi bi-card-checklist me-2" style="color: var(--skillo-primary);"></i>
-                Presensi & Log Perkembangan Siswa
-            </h5>
-            <small class="text-muted">Tanggal: {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d F Y') }}</small>
-        </div>
-        <span class="skillo-tag-amber">{{ $kelas->siswa->count() }} Siswa Terdaftar</span>
+    <div class="card-header">
+        <h5 class="fw-black mb-0 font-monsserat" style="font-size: 1.15rem;">
+            <i class="bi bi-card-checklist me-2" style="color: var(--skillo-primary);"></i>
+            Presensi & Log Perkembangan Siswa
+        </h5>
+        <small class="text-muted">Tanggal: {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d F Y') }}</small>
     </div>
     <div class="card-body p-0">
         @if($kelas->siswa->isEmpty())
@@ -145,7 +110,7 @@
                                                name="absensi[{{ $siswa->id }}]"
                                                id="hadir_{{ $siswa->id }}" value="hadir"
                                                {{ $status === 'hadir' ? 'checked' : '' }} style="cursor: pointer;">
-                                        <label class="form-check-label status-hadir small cursor-pointer" for="hadir_{{ $siswa->id }}" style="cursor: pointer;">
+                                        <label class="form-check-label fw-bold text-dark small cursor-pointer" for="hadir_{{ $siswa->id }}" style="cursor: pointer; color: #000000 !important;">
                                             Hadir
                                         </label>
                                     </div>
@@ -154,7 +119,7 @@
                                                name="absensi[{{ $siswa->id }}]"
                                                id="sakit_{{ $siswa->id }}" value="sakit"
                                                {{ $status === 'sakit' ? 'checked' : '' }} style="cursor: pointer;">
-                                        <label class="form-check-label status-sakit small cursor-pointer" for="sakit_{{ $siswa->id }}" style="cursor: pointer;">
+                                        <label class="form-check-label fw-bold text-dark small cursor-pointer" for="sakit_{{ $siswa->id }}" style="cursor: pointer; color: #000000 !important;">
                                             Sakit
                                         </label>
                                     </div>
@@ -163,7 +128,7 @@
                                                name="absensi[{{ $siswa->id }}]"
                                                id="izin_{{ $siswa->id }}" value="izin"
                                                {{ $status === 'izin' ? 'checked' : '' }} style="cursor: pointer;">
-                                        <label class="form-check-label status-izin small cursor-pointer" for="izin_{{ $siswa->id }}" style="cursor: pointer;">
+                                        <label class="form-check-label fw-bold text-dark small cursor-pointer" for="izin_{{ $siswa->id }}" style="cursor: pointer; color: #000000 !important;">
                                             Izin
                                         </label>
                                     </div>
@@ -172,7 +137,7 @@
                                                name="absensi[{{ $siswa->id }}]"
                                                id="alfa_{{ $siswa->id }}" value="alfa"
                                                {{ $status === 'alfa' ? 'checked' : '' }} style="cursor: pointer;">
-                                        <label class="form-check-label status-alfa small cursor-pointer" for="alfa_{{ $siswa->id }}" style="cursor: pointer;">
+                                        <label class="form-check-label fw-bold text-dark small cursor-pointer" for="alfa_{{ $siswa->id }}" style="cursor: pointer; color: #000000 !important;">
                                             Alpa
                                         </label>
                                     </div>
@@ -215,9 +180,7 @@
     const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
     const formatted = now.toLocaleDateString('id-ID', opts);
     const el1 = document.getElementById('currentDate');
-    const el2 = document.getElementById('badgeTanggal');
     if (el1) el1.textContent = formatted;
-    if (el2) el2.textContent = formatted;
 
     // Simpan Catatan Progres per murid hanya dengan ENTER (tanpa submit semua & tanpa reload)
     document.querySelectorAll('.note-input').forEach(function(input) {
