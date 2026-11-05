@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>@yield('title', 'Portal Staff') — Skillo Academy</title>
 
     <!-- Google Fonts: Montserrat (Headings) & Plus Jakarta Sans (Body) -->
@@ -35,6 +35,7 @@
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             color: #0f172a;
             min-height: 100vh;
+            padding-bottom: env(safe-area-inset-bottom);
         }
 
         h1, h2, h3, h4, h5, h6, .font-monsserat {
@@ -156,6 +157,7 @@
             background: #ffffff;
             border-right: 1px solid rgba(226, 232, 240, 0.8);
             box-shadow: 4px 0 20px -5px rgba(15, 23, 42, 0.03);
+            flex-shrink: 0;
         }
         .sidebar .nav-link {
             color: #475569;
@@ -224,9 +226,52 @@
             box-shadow: 0 25px 50px -12px rgba(7, 11, 31, 0.25);
         }
 
-        @media (max-width: 767px) {
-            .sidebar { display: none !important; }
-            .content-area { padding: 16px; }
+        /* Smooth Touch Scrolling (iOS & Android) */
+        .table-responsive {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Tablet (iPad, Galaxy Tab, 768px - 991px) */
+        @media (min-width: 768px) and (max-width: 991.98px) {
+            .sidebar {
+                width: 210px;
+                padding: 1rem !important;
+            }
+            .sidebar .nav-link {
+                font-size: 0.825rem;
+                padding: 8px 12px;
+            }
+            .sidebar .nav-link i {
+                width: 18px;
+                margin-right: 6px;
+            }
+            .content-area {
+                padding: 20px;
+            }
+        }
+
+        /* Mobile (Android & iOS Phones < 768px) */
+        @media (max-width: 767.98px) {
+            .sidebar {
+                display: none !important;
+            }
+            .content-area {
+                padding: 14px;
+            }
+            .navbar-brand img {
+                height: 32px !important;
+                width: 32px !important;
+            }
+            .navbar-brand span.fs-4 {
+                font-size: 1.15rem !important;
+            }
+            .badge-portal-staf {
+                display: none !important;
+            }
+            /* Mencegah iOS Safari auto-zoom pada field input saat fokus */
+            input, select, textarea, .form-control, .form-select {
+                font-size: 16px !important;
+            }
         }
     </style>
 
@@ -242,7 +287,7 @@
             <span class="fs-4 fw-black text-white" style="font-family: 'Montserrat', sans-serif; letter-spacing: 0.5px;">
                 SKILLO <span style="color: var(--skillo-primary);">ACADEMY</span>
             </span>
-            <span class="badge rounded-pill bg-amber-300 text-dark fw-bold ms-2 px-2.5 py-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">
+            <span class="badge rounded-pill bg-amber-300 text-dark fw-bold ms-2 px-2.5 py-1 badge-portal-staf" style="font-size: 0.65rem; letter-spacing: 0.5px;">
                 PORTAL STAF
             </span>
         </a>
@@ -252,6 +297,33 @@
         </button>
 
         <div class="collapse navbar-collapse" id="navContent">
+            <!-- Menu Navigasi Mobile (Tampil di layar Android / iOS / Tablet portrait) -->
+            <ul class="navbar-nav me-auto d-md-none mb-3 border-top border-white border-opacity-10 pt-3 mt-3">
+                @if(auth()->user()->role === 'admin')
+                    <li class="nav-item">
+                        <a class="nav-link py-2 {{ request()->routeIs('admin.dashboard') ? 'text-warning fw-bold' : 'text-white' }}" href="{{ route('admin.dashboard') }}">
+                            <i class="bi bi-grid-fill me-2"></i>Dashboard Admin
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link py-2 text-white" href="#" data-bs-toggle="modal" data-bs-target="#modalExport">
+                            <i class="bi bi-file-earmark-arrow-down-fill me-2"></i>Rekap & Export
+                        </a>
+                    </li>
+                @else
+                    <li class="nav-item">
+                        <a class="nav-link py-2 {{ request()->routeIs('guru.dashboard') ? 'text-warning fw-bold' : 'text-white' }}" href="{{ route('guru.dashboard') }}">
+                            <i class="bi bi-journal-check me-2"></i>Jurnal Harian
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link py-2 text-white" href="#" data-bs-toggle="modal" data-bs-target="#modalExport">
+                            <i class="bi bi-file-earmark-arrow-down-fill me-2"></i>Export Rekap
+                        </a>
+                    </li>
+                @endif
+            </ul>
+
             <ul class="navbar-nav ms-auto align-items-center gap-2">
                 <!-- Profil dropdown -->
                 <li class="nav-item dropdown">

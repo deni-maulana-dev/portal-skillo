@@ -126,7 +126,17 @@
                                 <span class="badge rounded-pill bg-light text-dark border font-monospace px-2.5 py-1 fw-bold">{{ $siswa->nim }}</span>
                             </td>
                             <td>
-                                <span class="fw-bold font-monsserat text-dark" style="font-size: 0.95rem;">{{ $siswa->nama }}</span>
+                                <div>
+                                    <span class="fw-bold font-monsserat text-dark" style="font-size: 0.95rem;">{{ $siswa->nama }}</span>
+                                    @if(!empty($siswa->no_hp))
+                                        <div class="mt-0.5">
+                                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $siswa->no_hp) }}" target="_blank"
+                                               class="badge rounded-pill bg-light text-success border text-decoration-none" style="font-size: 0.7rem;" title="Hubungi via WhatsApp">
+                                                <i class="bi bi-whatsapp me-1"></i>{{ $siswa->no_hp }}
+                                            </a>
+                                        </div>
+                                    @endif
+                                </div>
                             </td>
                             <td>
                                 <div class="d-flex flex-wrap gap-2 gap-md-3">
@@ -187,7 +197,7 @@
             </div>
 
             <div class="card-footer bg-white border-top text-end py-3 px-4">
-                <button type="submit" class="btn btn-skillo-primary px-4 py-2">
+                <button type="submit" class="btn btn-skillo-primary w-100 w-sm-auto px-4 py-2">
                     <i class="bi bi-check2-all me-1"></i>Simpan Seluruh Jurnal & Absensi
                 </button>
             </div>

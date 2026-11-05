@@ -19,20 +19,29 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'email'    => ['required', 'email'],
+        $request->validate([
+            'username' => ['required', 'string'],
             'password' => ['required'],
         ]);
 
-        // Rate limiting berbasis kombinasi email dan IP (maksimal 5 percobaan gagal per menit)
-        $throttleKey = Str::transliterate(Str::lower($request->input('email')) . '|' . $request->ip());
+        $loginInput = trim($request->input('username'));
+
+        // Rate limiting berbasis kombinasi username dan IP (maksimal 5 percobaan gagal per menit)
+        $throttleKey = Str::transliterate(Str::lower($loginInput) . '|' . $request->ip());
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
             return back()->withErrors([
-                'email' => "Terlalu banyak percobaan login. Silakan tunggu {$seconds} detik sebelum mencoba lagi.",
-            ])->onlyInput('email');
+                'username' => "Terlalu banyak percobaan login. Silakan tunggu {$seconds} detik sebelum mencoba lagi.",
+            ])->onlyInput('username');
         }
+
+        // Tentukan login field: dukung username (utama) atau email jika user mengetikkan format email
+        $loginField = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $credentials = [
+            $loginField => $loginInput,
+            'password'  => $request->input('password'),
+        ];
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::clear($throttleKey);
@@ -44,8 +53,8 @@ class AuthController extends Controller
         RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
-            'email' => 'Email atau password yang Anda masukkan salah.',
-        ])->onlyInput('email');
+            'username' => 'Username atau password yang Anda masukkan salah.',
+        ])->onlyInput('username');
     }
 
     public function logout(Request $request)

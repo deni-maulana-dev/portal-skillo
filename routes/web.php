@@ -41,13 +41,17 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/kelas', [AdminController::class, 'storeKelas'])->name('kelas.store');
         Route::put('/kelas/{kelas}', [AdminController::class, 'updateKelas'])->name('kelas.update');
         Route::delete('/kelas/{kelas}', [AdminController::class, 'destroyKelas'])->name('kelas.destroy');
+        Route::delete('/kelas/{kelas}/siswa/{siswa}', [AdminController::class, 'destroyKelasSiswa'])->name('kelas.siswa.destroy');
 
-        // Siswa massal
+        // Siswa
+        Route::post('/siswa', [AdminController::class, 'storeSiswa'])->name('siswa.store');
+        Route::delete('/siswa/{siswa}', [AdminController::class, 'destroySiswa'])->name('siswa.destroy');
         Route::post('/siswa/massal', [AdminController::class, 'storeSiswaMassal'])->name('siswa.massal');
 
         // Guru
         Route::post('/guru', [AdminController::class, 'storeGuru'])->name('guru.store');
-        Route::delete('/guru/{user}', [AdminController::class, 'destroyGuru'])->name('guru.destroy');
+        Route::delete('/guru/{id}', [AdminController::class, 'destroyGuru'])->name('guru.destroy');
+        Route::post('/guru/{id}/restore', [AdminController::class, 'restoreGuru'])->name('guru.restore');
     });
 
     // === GURU ROUTES ===

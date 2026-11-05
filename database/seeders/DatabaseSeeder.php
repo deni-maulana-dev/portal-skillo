@@ -56,14 +56,14 @@ class DatabaseSeeder extends Seeder
 
         // --- Siswa ---
         $siswaDummy = [
-            ['nim' => 'SKL2026001', 'nama' => 'Andi Pratama'],
-            ['nim' => 'SKL2026002', 'nama' => 'Budi Santoso Jr.'],
-            ['nim' => 'SKL2026003', 'nama' => 'Citra Dewi'],
-            ['nim' => 'SKL2026004', 'nama' => 'Deni Maulana'],
-            ['nim' => 'SKL2026005', 'nama' => 'Eka Putri'],
-            ['nim' => 'SKL2026006', 'nama' => 'Faris Rahman'],
-            ['nim' => 'SKL2026007', 'nama' => 'Gita Novia'],
-            ['nim' => 'SKL2026008', 'nama' => 'Hendra Wijaya'],
+            ['nim' => 'SKL2026001', 'nama' => 'Andi Pratama', 'no_hp' => '081234567801'],
+            ['nim' => 'SKL2026002', 'nama' => 'Budi Santoso Jr.', 'no_hp' => '081234567802'],
+            ['nim' => 'SKL2026003', 'nama' => 'Citra Dewi', 'no_hp' => '081234567803'],
+            ['nim' => 'SKL2026004', 'nama' => 'Deni Maulana', 'no_hp' => '081234567804'],
+            ['nim' => 'SKL2026005', 'nama' => 'Eka Putri', 'no_hp' => '081234567805'],
+            ['nim' => 'SKL2026006', 'nama' => 'Faris Rahman', 'no_hp' => '081234567806'],
+            ['nim' => 'SKL2026007', 'nama' => 'Gita Novia', 'no_hp' => '081234567807'],
+            ['nim' => 'SKL2026008', 'nama' => 'Hendra Wijaya', 'no_hp' => '081234567808'],
         ];
 
         $siswaObjs = [];

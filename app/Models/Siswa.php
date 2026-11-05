@@ -8,7 +8,7 @@ class Siswa extends Model
 {
     protected $table = 'siswa';
 
-    protected $fillable = ['nim', 'nama', 'status'];
+    protected $fillable = ['nim', 'nama', 'no_hp', 'status'];
 
     public function kelas()
     {

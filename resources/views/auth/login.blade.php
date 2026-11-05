@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Login Staff — Skillo Academy</title>
 
     <!-- Google Fonts: Montserrat (Headings) & Plus Jakarta Sans (Body) -->
@@ -91,6 +91,9 @@
             .login-brand-side {
                 border-right: none;
                 border-bottom: 3px solid var(--skillo-primary);
+            }
+            .form-control {
+                font-size: 16px !important; /* Mencegah auto-zoom pada browser iOS Safari / Android */
             }
         }
 
@@ -254,14 +257,14 @@
                             <form action="{{ route('login.post') }}" method="POST">
                                 @csrf
                                 <div class="mb-3">
-                                    <label class="form-label fw-bold small text-secondary">Email Terdaftar</label>
+                                    <label class="form-label fw-bold small text-secondary">Username Terdaftar</label>
                                     <div class="input-group">
                                         <span class="input-group-text border-end-0 text-muted" style="border-radius: 12px 0 0 12px;">
-                                            <i class="bi bi-envelope"></i>
+                                            <i class="bi bi-person-fill"></i>
                                         </span>
-                                        <input type="email" name="email" class="form-control border-start-0"
-                                               value="{{ old('email') }}" required autofocus placeholder="nama@skillo.id"
-                                               style="border-radius: 0 12px 12px 0;">
+                                        <input type="text" name="username" class="form-control border-start-0"
+                                               value="{{ old('username') }}" required autofocus placeholder="admin_skillo / budi_guru"
+                                               style="border-radius: 0 12px 12px 0;" autocomplete="username">
                                     </div>
                                 </div>
 
