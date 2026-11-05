@@ -35,6 +35,7 @@
             color: #0f172a;
             position: relative;
             overflow-x: hidden;
+            padding: 24px 0;
         }
 
         /* Subtle background glow effect */
@@ -61,9 +62,36 @@
             z-index: 1;
         }
 
-        .login-header {
-            background: var(--skillo-dark);
-            border-bottom: 3px solid var(--skillo-primary);
+        /* Sisi Kiri: Brand Skillo Academy */
+        .login-brand-side {
+            background: radial-gradient(circle at center, rgba(238, 76, 55, 0.12) 0%, transparent 70%), var(--skillo-dark);
+            border-right: 3px solid var(--skillo-primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-brand-side::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 260px;
+            height: 260px;
+            background-image: url('{{ asset("images/skillo-logo.png") }}');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @media (max-width: 767.98px) {
+            .login-brand-side {
+                border-right: none;
+                border-bottom: 3px solid var(--skillo-primary);
+            }
         }
 
         /* Form area background watermark */
@@ -195,74 +223,78 @@
     @endif
 </div>
 
-<div class="container py-5">
+<div class="container py-4 py-md-5">
     <div class="row justify-content-center">
-        <div class="col-12 col-sm-9 col-md-7 col-lg-5">
+        <div class="col-12 col-md-11 col-lg-10 col-xl-9" style="max-width: 940px;">
             <div class="card login-card">
-                <!-- Header Card (Skillo Dark Brand Header) -->
-                <div class="login-header p-4 p-md-5 text-center text-white">
-                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-sm"
-                         style="width: 72px; height: 72px; background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(238, 76, 55, 0.4); padding: 8px;">
-                        <img src="{{ asset('images/skillo-logo.png') }}" alt="Skillo Logo" style="width: 100%; height: 100%; object-fit: contain;">
-                    </div>
-                    <h3 class="fw-black mb-1" style="font-family: 'Montserrat', sans-serif; letter-spacing: 0.5px;">
-                        SKILLO <span style="color: var(--skillo-primary);">ACADEMY</span>
-                    </h3>
-                    <p class="text-white-50 small mb-0 fw-medium">Portal Staff — Sistem Informasi & Absensi</p>
-                </div>
-
-                <!-- Body (Watermark Logo Samar di Balik Form Input) -->
-                <div class="card-body login-card-body p-4 p-md-5">
-                    <div class="login-content">
-                        <div class="mb-4 text-center">
-                            <span class="skillo-badge-tag">
-                                <i class="bi bi-lock-fill"></i> Autentikasi Staf
-                            </span>
+                <div class="row g-0 align-items-stretch">
+                    <!-- Sisi Kiri: Brand Skillo Academy -->
+                    <div class="col-12 col-md-5 login-brand-side p-4 p-md-5 text-center text-white d-flex flex-column justify-content-center align-items-center">
+                        <div class="login-brand-content position-relative" style="z-index: 1;">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-sm"
+                                 style="width: 76px; height: 76px; background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(238, 76, 55, 0.4); padding: 8px;">
+                                <img src="{{ asset('images/skillo-logo.png') }}" alt="Skillo Logo" style="width: 100%; height: 100%; object-fit: contain;">
+                            </div>
+                            <h3 class="fw-black mb-1" style="font-family: 'Montserrat', sans-serif; letter-spacing: 0.5px;">
+                                SKILLO <span style="color: var(--skillo-primary);">ACADEMY</span>
+                            </h3>
+                            <p class="text-white-50 small mb-0 fw-medium">Portal Staff — Sistem Informasi & Absensi</p>
                         </div>
+                    </div>
 
-                        <form action="{{ route('login.post') }}" method="POST">
-                            @csrf
-                            <div class="mb-3">
-                                <label class="form-label fw-bold small text-secondary">Email Terdaftar</label>
-                                <div class="input-group">
-                                    <span class="input-group-text border-end-0 text-muted" style="border-radius: 12px 0 0 12px;">
-                                        <i class="bi bi-envelope"></i>
-                                    </span>
-                                    <input type="email" name="email" class="form-control border-start-0"
-                                           value="{{ old('email') }}" required autofocus placeholder="nama@skillo.id"
-                                           style="border-radius: 0 12px 12px 0;">
-                                </div>
+                    <!-- Sisi Kanan: Form Input Login -->
+                    <div class="col-12 col-md-7 login-card-body p-4 p-md-5 d-flex flex-column justify-content-center">
+                        <div class="login-content">
+                            <div class="mb-4 text-center">
+                                <span class="skillo-badge-tag">
+                                    <i class="bi bi-lock-fill"></i> Autentikasi Staf
+                                </span>
                             </div>
 
-                            <div class="mb-4">
-                                <label class="form-label fw-bold small text-secondary">Password Akun</label>
-                                <div class="input-group">
-                                    <span class="input-group-text border-end-0 text-muted" style="border-radius: 12px 0 0 12px;">
-                                        <i class="bi bi-shield-lock"></i>
-                                    </span>
-                                    <input type="password" name="password" id="passwordInput"
-                                           class="form-control border-start-0 border-end-0"
-                                           required placeholder="••••••••">
-                                    <button class="input-group-text border-start-0 text-secondary" type="button"
-                                            onclick="togglePassword()" style="border-radius: 0 12px 12px 0;">
-                                        <i class="bi bi-eye" id="eyeIcon"></i>
-                                    </button>
+                            <form action="{{ route('login.post') }}" method="POST">
+                                @csrf
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold small text-secondary">Email Terdaftar</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text border-end-0 text-muted" style="border-radius: 12px 0 0 12px;">
+                                            <i class="bi bi-envelope"></i>
+                                        </span>
+                                        <input type="email" name="email" class="form-control border-start-0"
+                                               value="{{ old('email') }}" required autofocus placeholder="nama@skillo.id"
+                                               style="border-radius: 0 12px 12px 0;">
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div class="d-flex justify-content-between align-items-center mb-4">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="remember" id="remember" style="cursor: pointer;">
-                                    <label class="form-check-label small text-secondary fw-medium" for="remember" style="cursor: pointer;">
-                                        Ingat saya di perangkat ini
-                                    </label>
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold small text-secondary">Password Akun</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text border-end-0 text-muted" style="border-radius: 12px 0 0 12px;">
+                                            <i class="bi bi-shield-lock"></i>
+                                        </span>
+                                        <input type="password" name="password" id="passwordInput"
+                                               class="form-control border-start-0 border-end-0"
+                                               required placeholder="••••••••">
+                                        <button class="input-group-text border-start-0 text-secondary" type="button"
+                                                onclick="togglePassword()" style="border-radius: 0 12px 12px 0;">
+                                            <i class="bi bi-eye" id="eyeIcon"></i>
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <button type="submit" class="btn btn-skillo-login w-100 py-3">
-                                <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Portal
-                            </button>
-                        </form>
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="remember" id="remember" style="cursor: pointer;">
+                                        <label class="form-check-label small text-secondary fw-medium" for="remember" style="cursor: pointer;">
+                                            Ingat saya di perangkat ini
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-skillo-login w-100 py-3">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Portal
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
